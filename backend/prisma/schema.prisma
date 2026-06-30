@@ -1,0 +1,59 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ClientType {
+  COMPANY
+  INDIVIDUAL
+}
+
+enum OpportunityStage {
+  PROSPECTING
+  QUALIFICATION
+  PROPOSAL
+  NEGOTIATION
+  WON
+  LOST
+}
+
+model Client {
+  id            String         @id @default(uuid())
+  type          ClientType
+  email         String         @unique
+  phone         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  opportunities Opportunity[]
+
+  companyName   String?
+  siret         String?        @unique
+  industry      String?
+
+  firstName     String?
+  lastName      String?
+
+  @@index([type])
+}
+
+model Opportunity {
+  id             String           @id @default(uuid())
+  title          String
+  amount         Float
+  stage          OpportunityStage @default(PROSPECTING)
+  expectedClose  DateTime         
+  lastActivityAt DateTime         @default(now()) @updatedAt 
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  
+  clientId       String
+  client         Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([stage])
+  @@index([expectedClose])
+}
